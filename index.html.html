@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Badanie zaangażowania zespołu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --ink:#1a1a2e;--paper:#f5f0e8;--accent:#c84b31;--accent2:#2d6a4f;
+    --muted:#8a8575;--border:#d4cfc4;--card:#fffef9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+  nav{display:none;justify-content:space-between;align-items:center;padding:16px 32px;
+    border-bottom:1.5px solid var(--border);background:var(--card);position:sticky;top:0;z-index:100;}
+  nav.hr-mode{display:flex;}
+  .nav-logo{font-family:'DM Serif Display',serif;font-size:18px;}
+  .nav-back{padding:7px 16px;border-radius:6px;border:1.5px solid var(--border);background:transparent;
+    font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;}
+  .nav-back:hover{border-color:var(--accent);color:var(--accent);}
+
+  .view{display:none;} .view.active{display:block;}
+
+  .survey-wrap{max-width:680px;margin:0 auto;padding:48px 24px 80px;}
+  .survey-header{margin-bottom:40px;}
+  .survey-header h1{font-family:'DM Serif Display',serif;font-size:38px;line-height:1.15;margin-bottom:12px;}
+  .survey-header p{color:var(--muted);font-size:15px;line-height:1.6;}
+  .progress-bar-wrap{margin:28px 0 0;}
+  .progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .progress-track{height:4px;background:var(--border);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s;}
+  .question-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;
+    padding:32px;margin-bottom:20px;animation:fadeUp .35s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .q-number{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .q-text{font-size:16px;font-weight:500;line-height:1.55;margin-bottom:24px;}
+  .scale-wrap{display:flex;gap:8px;}
+  .scale-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted);font-weight:500;}
+  .scale-btn{flex:1;aspect-ratio:1;max-width:48px;border-radius:8px;border:1.5px solid var(--border);
+    background:transparent;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
+    color:var(--ink);cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;}
+  .scale-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+  .scale-btn.selected{background:var(--accent);border-color:var(--accent);color:#fff;
+    transform:translateY(-2px);box-shadow:0 4px 14px rgba(200,75,49,.25);}
+  .submit-btn{width:100%;padding:16px;background:var(--ink);color:#fff;border:none;border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px;transition:all .2s;}
+  .submit-btn:hover:not(:disabled){background:var(--accent);transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,75,49,.3);}
+  .submit-btn:disabled{opacity:.45;cursor:not-allowed;}
+  .done-screen{text-align:center;padding:80px 24px;max-width:480px;margin:0 auto;}
+  .done-icon{font-size:56px;margin-bottom:20px;}
+  .done-screen h2{font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:12px;}
+  .done-screen p{color:var(--muted);font-size:15px;line-height:1.6;}
+
+  .login-wrap{max-width:400px;margin:0 auto;padding:80px 24px;}
+  .login-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:40px;}
+  .login-card h2{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:8px;}
+  .login-card p{color:var(--muted);font-size:14px;margin-bottom:28px;line-height:1.5;}
+  .login-card label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .login-card input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;
+    font-family:'DM Sans',sans-serif;font-size:15px;background:var(--paper);color:var(--ink);
+    margin-bottom:16px;outline:none;}
+  .login-card input:focus{border-color:var(--ink);}
+  .login-btn{width:100%;padding:13px;background:var(--ink);color:#fff;border:none;border-radius:8px;
+    font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;}
+  .login-btn:hover{background:var(--accent);}
+  .login-error{color:var(--accent);font-size:13px;margin-top:10px;display:none;}
+
+  .hr-wrap{max-width:960px;margin:0 auto;padding:40px 24px 80px;}
+  .hr-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;flex-wrap:wrap;gap:16px;}
+  .hr-header h1{font-family:'DM Serif Display',serif;font-size:32px;}
+  .hr-header p{color:var(--muted);font-size:14px;margin-top:4px;}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:32px;}
+  .stat-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:20px;}
+  .stat-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .stat-value{font-family:'DM Serif Display',serif;font-size:36px;}
+  .stat-unit{font-size:14px;color:var(--muted);}
+  .results-table-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px;overflow-x:auto;}
+  .results-table{width:100%;border-collapse:collapse;font-size:14px;}
+  .results-table th{text-align:left;padding:14px 20px;font-size:11px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--border);background:var(--paper);white-space:nowrap;}
+  .results-table td{padding:14px 20px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .results-table tr:last-child td{border-bottom:none;}
+  .results-table tr:hover td{background:var(--paper);}
+  .bar-track{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:6px;}
+  .bar-fill{height:100%;border-radius:99px;}
+  .score-pill{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:13px;}
+  .tag-good{background:#d8f3dc;color:#2d6a4f;} .tag-mid{background:#fff3cd;color:#856404;} .tag-bad{background:#ffe0d9;color:#c84b31;}
+  .dist-cells{display:flex;gap:3px;}
+  .dist-dot{width:22px;height:22px;border-radius:4px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;}
+  .export-btn{padding:10px 20px;border:none;border-radius:8px;background:var(--accent2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:#fff;cursor:pointer;}
+  .export-btn:hover{opacity:.85;}
+  .info-banner{background:#eaf4fb;border:1.5px solid #b6d8f0;border-radius:10px;padding:14px 18px;font-size:13px;color:#1a5276;margin-bottom:28px;line-height:1.55;}
+  .empty-state{text-align:center;padding:60px;color:var(--muted);}
+  .insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;}
+  @media(max-width:600px){.insight-grid{grid-template-columns:1fr;}}
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <div class="nav-logo">Panel HR — Gallup Q12</div>
+  <button class="nav-back" onclick="logoutHR()">← Wyloguj</button>
+</nav>
+
+<div id="view-survey" class="view active"></div>
+<div id="view-login"  class="view"></div>
+<div id="view-hr"     class="view"></div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDTp3bkkYYFIFegj33PlT0UFIfLWySIwVrJlUpa1cbO5zBILBnbFDnebaY1HIW13OogQ/exec";
+const HR_PASSWORD     = "hr2024"; // ← ZMIEŃ NA SWOJE HASŁO
+
+const COOKIE_KEY = "gallup_q12_done";
+const QUESTIONS  = [
+  "Wiem, czego oczekuje się ode mnie w pracy.",
+  "Mam do dyspozycji materiały i sprzęt niezbędne do dobrego wykonywania pracy.",
+  "W pracy codziennie mam możliwość robienia tego, co robię najlepiej.",
+  "W ciągu ostatnich 7 dni otrzymałem/am pochwałę lub uznanie za dobrą pracę.",
+  "Mój przełożony lub ktoś w pracy wydaje się dbać o mnie jako osobę.",
+  "W pracy jest ktoś, kto zachęca mnie do rozwoju.",
+  "W pracy moje opinie się liczą.",
+  "Misja i cel mojej firmy sprawiają, że czuję, iż moja praca jest ważna.",
+  "Moi współpracownicy są zaangażowani w wykonywanie dobrej pracy.",
+  "W pracy mam najlepszego przyjaciela.",
+  "W ciągu ostatnich 6 miesięcy ktoś w pracy rozmawiał ze mną o moich postępach.",
+  "W ciągu ostatniego roku miałem/am możliwości uczenia się i rozwoju w pracy."
+];
+
+let answers = new Array(12).fill(null);
+
+function getCookie(n){ return document.cookie.split('; ').find(r=>r.startsWith(n+'='))?.split('=')[1]; }
+function setCookie(n,v,d){ const x=new Date(); x.setTime(x.getTime()+d*86400000); document.cookie=`${n}=${v};expires=${x.toUTCString()};path=/;SameSite=Lax`; }
+
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.getElementById('main-nav').classList.toggle('hr-mode', name==='hr');
+}
+
+function checkRoute(){
+  if(location.hash==='#hr'){ showView('login'); renderLogin(); }
+  else { showView('survey'); renderSurvey(); }
+}
+window.addEventListener('hashchange', checkRoute);
+
+function renderSurvey(){
+  const el = document.getElementById('view-survey');
+  if(getCookie(COOKIE_KEY)){
+    el.innerHTML=`<div class="done-screen"><div class="done-icon">✅</div>
+      <h2>Ankieta już wypełniona</h2>
+      <p>Twoja odpowiedź została zapisana. Każda osoba może wypełnić ankietę tylko raz. Dziękujemy!</p>
+    </div>`; return;
+  }
+  const answered = answers.filter(a=>a!==null).length;
+  const pct = Math.round(answered/12*100);
+  el.innerHTML=`
+    <div class="survey-wrap">
+      <div class="survey-header">
+        <h1>Badanie<br><em>zaangażowania</em><br>zespołu</h1>
+        <p>Odpowiedz szczerze na 12 pytań. Ankieta jest anonimowa i zajmie ok. 3 minut.<br>
+           Każde pytanie oceniaj w skali od <strong>1</strong> (zdecydowanie nie) do <strong>5</strong> (zdecydowanie tak).</p>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>Postęp</span><span>${answered} / 12</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      ${QUESTIONS.map((q,i)=>`
+        <div class="question-card" style="animation-delay:${i*.04}s">
+          <div class="q-number">Pytanie ${i+1} z 12</div>
+          <div class="q-text">${q}</div>
+          <div class="scale-wrap">
+            ${[1,2,3,4,5].map(v=>`<button class="scale-btn ${answers[i]===v?'selected':''}" onclick="sel(${i},${v})">${v}</button>`).join('')}
+          </div>
+          <div class="scale-labels"><span>Zdecydowanie nie</span><span>Zdecydowanie tak</span></div>
+        </div>`).join('')}
+      <button class="submit-btn" id="submit-btn" onclick="submitSurvey()" ${answered<12?'disabled':''}>
+        ${answered<12?`Odpowiedz na wszystkie pytania (${12-answered} pozostało)`:'Wyślij ankietę →'}
+      </button>
+    </div>`;
+}
+
+function sel(qi,val){ answers[qi]=val; renderSurvey(); }
+
+async function submitSurvey(){
+  if(answers.some(a=>a===null)) return;
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span>Wysyłanie…';
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ answers:[...answers] })
+    });
+    setCookie(COOKIE_KEY,'1',365);
+    document.getElementById('view-survey').innerHTML=`
+      <div class="done-screen">
+        <div class="done-icon">🎉</div>
+        <h2>Dziękujemy!</h2>
+        <p>Twoja anonimowa odpowiedź została zapisana.<br>Wyniki posłużą do poprawy środowiska pracy dla całego zespołu.</p>
+      </div>`;
+  } catch(err){
+    btn.disabled=false;
+    btn.innerHTML='Wyślij ankietę →';
+    alert('Błąd połączenia. Sprawdź internet i spróbuj ponownie.');
+  }
+}
+
+function renderLogin(){
+  document.getElementById('view-login').innerHTML=`
+    <div class="login-wrap">
+      <div class="login-card">
+        <h2>Panel HR</h2>
+        <p>Dostęp tylko dla uprawnionego pracownika HR. Wprowadź hasło aby zobaczyć wyniki badania.</p>
+        <label for="hr-pass">Hasło</label>
+        <input type="password" id="hr-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginHR()">
+        <button class="login-btn" onclick="loginHR()">Zaloguj →</button>
+        <div class="login-error" id="login-err">Nieprawidłowe hasło. Spróbuj ponownie.</div>
+      </div>
+    </div>`;
+}
+
+function loginHR(){
+  const pass = document.getElementById('hr-pass')?.value;
+  if(pass===HR_PASSWORD){
+    showView('hr');
+    renderHR();
+  } else {
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('hr-pass').value='';
+    document.getElementById('hr-pass').focus();
+  }
+}
+
+function logoutHR(){ location.hash=''; showView('survey'); renderSurvey(); }
+
+async function renderHR(){
+  const el = document.getElementById('view-hr');
+  el.innerHTML=`<div class="hr-wrap"><div style="padding:60px;text-align:center;color:var(--muted)">
+    <span class="spinner" style="border-color:rgba(0,0,0,.15);border-top-color:var(--muted)"></span> Ładowanie wyników…
+  </div></div>`;
+  try {
+    const res  = await fetch(`${APPS_SCRIPT_URL}?pass=${encodeURIComponent(HR_PASSWORD)}`);
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error||'Błąd');
+    showHRPanel(data.results||[]);
+  } catch(err){
+    el.innerHTML=`<div class="hr-wrap"><div class="empty-state"><div style="font-size:40px">⚠️</div>
+      <p style="margin-top:12px">Błąd połączenia z bazą danych.<br><small>${err.message}</small></p>
+    </div></div>`;
+  }
+}
+
+function showHRPanel(results){
+  const el = document.getElementById('view-hr');
+  const n  = results.length;
+  if(n===0){
+    el.innerHTML=`<div class="hr-wrap">
+      <div class="hr-header"><div><h1>Panel wyników HR</h1><p>Zbiorcze wyniki ankiety Q12</p></div></div>
+      <div class="empty-state"><div style="font-size:40px">📭</div>
+        <p style="margin-top:12px">Brak wypełnionych ankiet. Poczekaj aż pracownicy wypełnią formularz.</p>
+      </div>
+    </div>`; return;
+  }
+  const avgs = QUESTIONS.map((_,qi)=>{
+    const vals = results.map(r=>r.answers[qi]).filter(v=>v!=null&&!isNaN(v));
+    return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+  });
+  const overall = avgs.reduce((a,b)=>a+b,0)/avgs.length;
+  const engaged = results.filter(r=>r.answers.reduce((s,v)=>s+v,0)/12>=4).length;
+  const dists = QUESTIONS.map((_,qi)=>{
+    const d={1:0,2:0,3:0,4:0,5:0};
+    results.forEach(r=>{const v=r.answers[qi]; if(v>=1&&v<=5) d[v]++;});
+    return d;
+  });
+  const sortedIdx = [...avgs.keys()].sort((a,b)=>avgs[a]-avgs[b]);
+  const weakest   = sortedIdx.slice(0,3);
+  const strongest = sortedIdx.slice(-3).reverse();
+  const sc  = v=>v>=4?'var(--accent2)':v>=3?'#c9a227':'var(--accent)';
+  const tag = v=>v>=4?'tag-good':v>=3?'tag-mid':'tag-bad';
+  const lbl = v=>v>=4?'Dobry':v>=3?'Średni':'Uwaga';
+  const dC  = ['#c84b31','#e07a5f','#c9a227','#74b49b','#2d6a4f'];
+
+  el.innerHTML=`
+    <div class="hr-wrap">
+      <div class="hr-header">
+        <div><h1>Panel wyników HR</h1><p>Badanie zaangażowania Q12 — ${n} odpowiedzi</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="export-btn" onclick="exportCSV()">⬇ Eksport CSV</button>
+        </div>
+      </div>
+      <div class="info-banner">ℹ️ <strong>Jak czytać:</strong> Skala 1–5 — ≥4 wysokie zaangażowanie, 3–4 umiarkowane, &lt;3 wymaga uwagi.</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Wypełnień</div><div class="stat-value">${n}</div></div>
+        <div class="stat-card"><div class="stat-label">Śr. wynik ogólny</div><div class="stat-value" style="color:${sc(overall)}">${overall.toFixed(2)}<span class="stat-unit"> /5</span></div></div>
+        <div class="stat-card"><div class="stat-label">Zaangażowanych</div><div class="stat-value" style="color:var(--accent2)">${Math.round(engaged/n*100)}<span class="stat-unit">%</span></div></div>
+        <div class="stat-card"><div class="stat-label">Najsłabsze pytanie</div><div class="stat-value" style="font-size:28px;color:var(--accent)">Q${weakest[0]+1}</div></div>
+      </div>
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead><tr><th>#</th><th>Pytanie</th><th style="min-width:180px">Rozkład 1→5</th><th>Śr.</th><th>Ocena</th></tr></thead>
+          <tbody>${QUESTIONS.map((q,i)=>`
+            <tr>
+              <td style="font-weight:700;color:var(--muted)">Q${i+1}</td>
+              <td style="font-size:13px;line-height:1.4;max-width:280px">${q}</td>
+              <td>
+                <div class="dist-cells">${[1,2,3,4,5].map(s=>{
+                  const cnt=dists[i][s];
+                  const op=n?(cnt/n*.85+.15).toFixed(2):.15;
+                  return `<div class="dist-dot" style="background:${dC[s-1]};opacity:${op}" title="${s}: ${cnt} os.">${cnt||''}</div>`;
+                }).join('')}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${(avgs[i]/5*100).toFixed(1)}%;background:${sc(avgs[i])}"></div></div>
+              </td>
+              <td style="font-weight:700;font-size:16px">${avgs[i].toFixed(2)}</td>
+              <td><span class="score-pill ${tag(avgs[i])}">${lbl(avgs[i])}</span></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="insight-grid">
+        <div class="stat-card">
+          <div class="stat-label" style="margin-bottom:12px">🔴 Obszary do poprawy</div>
+          ${weakest.map(i=>`<div style="font-size:13px;padding:8px 0;border-bottom:1px solid var(--border)">
+            <strong>Q${i+1}</strong> — ${avgs[i].toFixed(2)} pkt<br>
+            <span style="color:var(--muted);font-size:12px">${QUESTIONS[i]}</span>
+          </div>`).join('')}
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="margin-bottom:12px">🟢 Mocne strony</div>
+          ${strongest.map(i=>`<div style="font-size:13px;padding:8px 0;border-bottom:1px solid var(--border)">
+            <strong>Q${i+1}</strong> — ${avgs[i].toFixed(2)} pkt<br>
+            <span style="color:var(--muted);font-size:12px">${QUESTIONS[i]}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+let cachedResults = [];
+async function exportCSV(){
+  try {
+    const res  = await fetch(`${APPS_SCRIPT_URL}?pass=${encodeURIComponent(HR_PASSWORD)}`);
+    const data = await res.json();
+    const results = data.results || [];
+    if(!results.length){ alert('Brak danych.'); return; }
+    const header=['Timestamp',...QUESTIONS.map((q,i)=>`Q${i+1}: ${q.replace(/;/g,',')}`)].join(';');
+    const rows=results.map(r=>[r.ts,...r.answers].join(';'));
+    const csv='\uFEFF'+[header,...rows].join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='gallup_q12_wyniki.csv'; a.click();
+  } catch(e){ alert('Błąd eksportu.'); }
+}
+
+checkRoute();
+renderLogin();
+</script>
+</body>
+</html>
